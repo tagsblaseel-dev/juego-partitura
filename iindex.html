@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+<meta charset="UTF-8">
+<title>Juego de lectura musical</title>
+
+<script src="https://unpkg.com/vexflow/releases/vexflow-min.js"></script>
+
+<style>
+
+body{
+font-family: Arial;
+text-align:center;
+background:#111;
+color:white;
+}
+
+#staff{
+margin:40px;
+}
+
+button{
+padding:10px 20px;
+margin:5px;
+font-size:18px;
+cursor:pointer;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Aprende a leer partituras</h1>
+
+<h2>Puntos: <span id="points">0</span></h2>
+
+<div id="staff"></div>
+
+<div>
+
+<button onclick="answer('Do')">Do</button>
+<button onclick="answer('Re')">Re</button>
+<button onclick="answer('Mi')">Mi</button>
+<button onclick="answer('Fa')">Fa</button>
+<button onclick="answer('Sol')">Sol</button>
+<button onclick="answer('La')">La</button>
+<button onclick="answer('Si')">Si</button>
+
+</div>
+
+<script>
+
+const notes = [
+{key:"c/4", name:"Do"},
+{key:"d/4", name:"Re"},
+{key:"e/4", name:"Mi"},
+{key:"f/4", name:"Fa"},
+{key:"g/4", name:"Sol"},
+{key:"a/4", name:"La"},
+{key:"b/4", name:"Si"}
+]
+
+let currentNote
+let score = 0
+
+function newNote(){
+
+const random = Math.floor(Math.random()*notes.length)
+currentNote = notes[random]
+
+drawNote(currentNote.key)
+
+}
+
+function drawNote(noteKey){
+
+const VF = Vex.Flow
+
+const div = document.getElementById("staff")
+div.innerHTML=""
+
+const renderer = new VF.Renderer(div, VF.Renderer.Backends.SVG)
+
+renderer.resize(300,150)
+
+const context = renderer.getContext()
+
+const stave = new VF.Stave(10,40,280)
+
+stave.addClef("treble")
+
+stave.setContext(context).draw()
+
+const note = new VF.StaveNote({
+clef:"treble",
+keys:[noteKey],
+duration:"q"
+})
+
+const voice = new VF.Voice({
+num_beats:1,
+beat_value:4
+})
+
+voice.addTickables([note])
+
+const formatter = new VF.Formatter()
+
+formatter.joinVoices([voice]).format([voice],200)
+
+voice.draw(context,stave)
+
+}
+
+function answer(user){
+
+if(user===currentNote.name){
+
+score++
+document.getElementById("points").textContent=score
+
+alert("Correcto!")
+
+}else{
+
+alert("Incorrecto! Era "+currentNote.name)
+
+}
+
+newNote()
+
+}
+
+newNote()
+
+</script>
+
+</body>
+
+</html>
