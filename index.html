@@ -1,1 +1,426 @@
+<!DOCTYPE html>
+<html>
 
+<head>
+
+<meta charset="UTF-8">
+
+<title>Juego de lectura musical</title>
+
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+<style>
+
+body{
+background:linear-gradient(135deg,#1c1c1c,#3a3a3a);
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+font-size:18px;
+border-radius:8px;
+border:none;
+cursor:pointer;
+}
+
+#staff{
+background:white;
+width:520px;
+height:200px;
+margin:auto;
+border-radius:10px;
+padding:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="menu">
+
+<h1>🎼 Aprende a leer partituras</h1>
+
+<button onclick="startNotes()">Aprender notas</button>
+<button onclick="startChords()">Aprender acordes</button>
+<button onclick="startEar()">Entrenamiento auditivo 🎧</button>
+
+</div>
+
+<div id="game" style="display:none;">
+
+<h2>
+✅ Correctas: <span id="correct">0</span> |
+❌ Incorrectas: <span id="wrong">0</span>
+</h2>
+
+<div id="staff"></div>
+
+<div id="buttons"></div>
+
+<br>
+
+<button onclick="goMenu()">Volver al menú</button>
+
+</div>
+
+<script>
+
+const VF = Vex.Flow
+const synth = new Tone.Synth().toDestination()
+
+let correct = 0
+let wrong = 0
+let currentNote = ""
+let mode = "notes"
+
+const notes = [
+"c/4","d/4","e/4","f/4","g/4","a/4","b/4",
+"c#/4","d#/4","f#/4","g#/4","a#/4"
+]
+
+const noteNames = {
+"c/4":"Do",
+"d/4":"Re",
+"e/4":"Mi",
+"f/4":"Fa",
+"g/4":"Sol",
+"a/4":"La",
+"b/4":"Si",
+"c#/4":"Do#",
+"d#/4":"Re#",
+"f#/4":"Fa#",
+"g#/4":"Sol#",
+"a#/4":"La#"
+}
+
+const chords = {
+
+"C":["c/4","e/4","g/4"],
+"C#":["c#/4","f/4","g#/4"],
+
+"D":["d/4","f#/4","a/4"],
+"D#":["d#/4","g/4","a#/4"],
+
+"E":["e/4","g#/4","b/4"],
+
+"F":["f/4","a/4","c/5"],
+"F#":["f#/4","a#/4","c#/5"],
+
+"G":["g/4","b/4","d/5"],
+"G#":["g#/4","c/5","d#/5"],
+
+"A":["a/4","c#/5","e/5"],
+"A#":["a#/4","d/5","f/5"]
+
+}
+
+function startNotes(){
+
+mode="notes"
+
+document.getElementById("menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+createNoteButtons()
+
+newNote()
+
+}
+
+function startChords(){
+
+mode="chords"
+
+document.getElementById("menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+createChordButtons()
+
+newChord()
+
+}
+
+function startEar(){
+
+mode="ear"
+
+document.getElementById("menu").style.display="none"
+document.getElementById("game").style.display="block"
+
+createNoteButtons()
+
+newEar()
+
+}
+
+function goMenu(){
+
+document.getElementById("menu").style.display="block"
+document.getElementById("game").style.display="none"
+
+}
+
+function createNoteButtons(){
+
+const div=document.getElementById("buttons")
+
+div.innerHTML=""
+
+const orderedNotes = [
+"Do","Do#",
+"Re","Re#",
+"Mi",
+"Fa","Fa#",
+"Sol","Sol#",
+"La","La#",
+"Si"
+]
+
+orderedNotes.forEach(name=>{
+
+const btn=document.createElement("button")
+
+btn.innerText=name
+
+btn.onclick=()=>answerNote(name)
+
+div.appendChild(btn)
+
+})
+
+}
+
+function createChordButtons(){
+
+const div=document.getElementById("buttons")
+div.innerHTML=""
+
+Object.keys(chords).forEach(name=>{
+
+const btn=document.createElement("button")
+
+btn.innerText=name
+
+btn.onclick=()=>answerChord(name)
+
+div.appendChild(btn)
+
+})
+
+}
+
+function newNote(){
+
+const random=notes[Math.floor(Math.random()*notes.length)]
+
+currentNote=random
+
+drawNote(random)
+
+}
+
+function newChord(){
+
+const chordNames=Object.keys(chords)
+
+const random=chordNames[Math.floor(Math.random()*chordNames.length)]
+
+currentNote=random
+
+drawChord(chords[random])
+
+}
+
+function newEar(){
+
+const random=notes[Math.floor(Math.random()*notes.length)]
+
+currentNote=random
+
+document.getElementById("staff").innerHTML=`
+
+<h2>🎧 Entrenamiento auditivo</h2>
+
+<button onclick="repeatNote()" style="font-size:30px;">
+🔊
+</button>
+
+<p>Escucha la nota y adivina cuál es</p>
+
+`
+
+playNote(currentNote)
+
+}
+
+function answerNote(name){
+
+const correctName=noteNames[currentNote]
+
+if(name===correctName){
+
+correct++
+document.getElementById("correct").innerText=correct
+
+document.getElementById("staff").innerHTML=`
+<h2 style="color:black;">✅ Correcto!</h2>
+`
+
+}else{
+
+wrong++
+document.getElementById("wrong").innerText=wrong
+
+document.getElementById("staff").innerHTML=`
+<h2 style="color:black;">❌ Incorrecto</h2>
+<p style="color:black;">La respuesta correcta era:</p>
+<h2 style="color:black;">${correctName}</h2>
+`
+
+}
+
+setTimeout(()=>{
+
+if(mode==="notes") newNote()
+
+if(mode==="ear") newEar()
+
+},2000)
+
+}
+
+function answerChord(name){
+
+if(name===currentNote){
+correct++
+document.getElementById("correct").innerText=correct
+}else{
+wrong++
+document.getElementById("wrong").innerText=wrong
+}
+
+newChord()
+
+}
+
+function playNote(note){
+
+const map={
+"c/4":"C4",
+"d/4":"D4",
+"e/4":"E4",
+"f/4":"F4",
+"g/4":"G4",
+"a/4":"A4",
+"b/4":"B4",
+"c#/4":"C#4",
+"d#/4":"D#4",
+"f#/4":"F#4",
+"g#/4":"G#4",
+"a#/4":"A#4"
+}
+
+synth.triggerAttackRelease(map[note],"1n")
+
+}
+
+function drawNote(noteKey){
+
+const div=document.getElementById("staff")
+div.innerHTML=""
+
+const renderer=new VF.Renderer(div,VF.Renderer.Backends.SVG)
+
+renderer.resize(500,200)
+
+const context=renderer.getContext()
+
+const stave=new VF.Stave(10,40,480)
+
+stave.addClef("treble")
+
+stave.setContext(context).draw()
+
+const note=new VF.StaveNote({
+clef:"treble",
+keys:[noteKey],
+duration:"q"
+})
+
+if(noteKey.includes("#")){
+note.addModifier(new VF.Accidental("#"),0)
+}
+
+const voice=new VF.Voice({
+num_beats:1,
+beat_value:4
+})
+
+voice.addTickables([note])
+
+new VF.Formatter().joinVoices([voice]).format([voice],300)
+
+voice.draw(context,stave)
+
+}
+
+function drawChord(chordNotes){
+
+const div=document.getElementById("staff")
+div.innerHTML=""
+
+const renderer=new VF.Renderer(div,VF.Renderer.Backends.SVG)
+
+renderer.resize(500,200)
+
+const context=renderer.getContext()
+
+const stave=new VF.Stave(10,40,480)
+
+stave.addClef("treble")
+
+stave.setContext(context).draw()
+
+const note=new VF.StaveNote({
+clef:"treble",
+keys:chordNotes,
+duration:"q"
+})
+
+chordNotes.forEach((n,i)=>{
+if(n.includes("#")){
+note.addModifier(new VF.Accidental("#"),i)
+}
+})
+
+const voice=new VF.Voice({
+num_beats:1,
+beat_value:4
+})
+
+voice.addTickables([note])
+
+new VF.Formatter().joinVoices([voice]).format([voice],300)
+
+voice.draw(context,stave)
+
+}
+
+function repeatNote(){
+
+playNote(currentNote)
+
+}
+
+</script>
+
+</body>
+
+</html>
